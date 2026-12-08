@@ -1105,7 +1105,17 @@ const BATCH = (() => {
 function saveMeta() { try { localStorage.setItem("ff_cookie_meta", JSON.stringify(META)); } catch (e) {} }
 let lastEater = null;
 
-function setCookie(name, value, maxAge = ONE_YEAR) {
+/* how long each cookie keeps (seconds): fits the animal that baked it */
+const MIN = 60, HOUR = 3600, DAY = 86400;
+const LIFE = {
+  frog_sees_you: 10, sniffing: MIN, fox_alert: 10 * MIN, sheep_counted: 20 * MIN, seal_depth: 30 * MIN,
+  long_look: HOUR, your_kind: 6 * HOUR, mouse_took: DAY, raccoon_found: DAY, dog_log: 7 * DAY, giraffe_says: 7 * DAY,
+  best_friend: ONE_YEAR,
+  visits: 30 * DAY, first_visit: 30 * DAY, favorites: 30 * DAY, adopted: 30 * DAY, inquiry: 30 * DAY,
+  viewed: DAY, last_search: DAY, stay_seconds: DAY,
+  snack_allowed: DAY, attitude: DAY, device_owner: DAY, remember_me: DAY, fish_reply: DAY, premium: DAY };
+function setCookie(name, value, maxAge) {
+  if (maxAge === undefined) maxAge = LIFE[name] || DAY;
   if (name !== "cookie_test") {
     const now = Date.now(), old = META[name];
     const keep = old && !old.recalled;
