@@ -111,7 +111,7 @@
   .nf-bb b { font-size: 11px; color: #1d1a17; letter-spacing: .5px; }
   .nf-bb2 { flex: 1; font: 9px/1.35 Menlo, "SF Mono", monospace; color: #333; }
   .nf-bb2 .bb-main { display: flex; flex-wrap: wrap; gap: 0 6px; align-items: baseline; }
-  .nf-bb2 .bb-main b { font-size: 11px; color: #1d1a17; letter-spacing: .5px; }
+  .nf-bb2 .bb-main b { font-size: 14px; color: #1d1a17; letter-spacing: .5px; }
   .nf-bb2 .bb-sub { display: flex; justify-content: space-between; gap: 8px; color: #6b5d4c; font-size: 8.5px; }
   .nf-lot { border-top: 1px solid #1d1a17; margin-top: 6px; padding-top: 6px; display: flex; gap: 8px; align-items: center; }
   .nf-barcode { flex: none; width: 46px; height: 30px; background: repeating-linear-gradient(90deg, #1d1a17 0 1px, transparent 1px 3px, #1d1a17 3px 5px, transparent 5px 6px, #1d1a17 6px 7px, transparent 7px 9px); }
@@ -1837,11 +1837,12 @@ function bbLines(best, m, name) {
   const time = `${p(h)}:${p(d.getMinutes())}:${p(d.getSeconds())} ${ap}`;
   const made = new Date(m.updated || Date.now());
   const lot = `L${String(made.getFullYear()).slice(2)}${p(made.getMonth() + 1)}${p(made.getDate())}-${p(made.getHours())}${p(made.getMinutes())}-${(name.match(/[a-z]/g) || ["x"]).slice(0, 3).join("").toUpperCase()}`;
-  const left = best - Date.now();
-  const leftTxt = left <= 0 ? "EXPIRED" : left < 60e3 ? `${Math.ceil(left / 1e3)} SEC LEFT` : left < 3600e3 ? `${Math.round(left / 60e3)} MIN LEFT`
-    : left < 86400e3 ? `${Math.round(left / 3600e3)} HR LEFT` : `${Math.round(left / 86400e3)} DAYS LEFT`;
-  return `<div class="bb-main"><span>BEST IF USED BY</span><b>${date}</b><b>${time}</b></div>
-    <div class="bb-sub"><span>${lot}</span><span>${leftTxt}</span></div>
+  const ma = m.maxAge || ONE_YEAR;
+  const life = ma < 60 ? `${ma} SECONDS` : ma < 3600 ? `${Math.round(ma / 60)} MINUTES` : ma < 86400 ? `${Math.round(ma / 3600)} HOURS`
+    : ma < 30 * 86400 ? `${Math.round(ma / 86400)} DAYS` : ma < 365 * 86400 ? `${Math.round(ma / (30 * 86400))} MONTH${ma >= 60 * 86400 ? "S" : ""}` : "1 YEAR";
+  const md = `${p(made.getMonth() + 1)}/${p(made.getDate())}/${String(made.getFullYear()).slice(2)}`;
+  return `<div class="bb-main"><span>SHELF LIFE</span><b>${life.replace(/^1 (\w+)S$/, "1 $1")}</b></div>
+    <div class="bb-sub"><span>BAKED ON ${md}</span><span>${lot}</span></div>
     <div class="bb-sub"><span>Keep in a cool, dry browser</span></div>`;
 }
 function labelHTML(name) {
