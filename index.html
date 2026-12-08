@@ -109,6 +109,10 @@
   .nf-maker { font-size: 9.5px; line-height: 1.35; margin-top: 6px; color: #3a342e; }
   .nf-bb { display: flex; gap: 6px; align-items: baseline; font: 9.5px/1.2 Menlo, "SF Mono", monospace; color: #333; }
   .nf-bb b { font-size: 11px; color: #1d1a17; letter-spacing: .5px; }
+  .nf-bb2 { flex: 1; font: 9px/1.35 Menlo, "SF Mono", monospace; color: #333; }
+  .nf-bb2 .bb-main { display: flex; flex-wrap: wrap; gap: 0 6px; align-items: baseline; }
+  .nf-bb2 .bb-main b { font-size: 11px; color: #1d1a17; letter-spacing: .5px; }
+  .nf-bb2 .bb-sub { display: flex; justify-content: space-between; gap: 8px; color: #6b5d4c; font-size: 8.5px; }
   .nf-lot { border-top: 1px solid #1d1a17; margin-top: 6px; padding-top: 6px; display: flex; gap: 8px; align-items: center; }
   .nf-barcode { flex: none; width: 46px; height: 30px; background: repeating-linear-gradient(90deg, #1d1a17 0 1px, transparent 1px 3px, #1d1a17 3px 5px, transparent 5px 6px, #1d1a17 6px 7px, transparent 7px 9px); }
   .nf-lot code { font: 9px/1.3 Menlo, "SF Mono", monospace; color: #333; word-break: break-all; }
@@ -1825,6 +1829,21 @@ const BAKED_BY = {
   sheep_counted: "the sheep", giraffe_says: "the giraffe", sniffing: "the pug",
   visits: "the cow", first_visit: "the cow"
 };   // your_kind and long_look are baked by whichever animal it was (kept in META)
+/* the date block, printed the way a US package does it: month/day/year, hour:minute:second, a lot code */
+function bbLines(best, m, name) {
+  const d = new Date(best), p = n => String(n).padStart(2, "0");
+  const date = `${p(d.getMonth() + 1)}/${p(d.getDate())}/${String(d.getFullYear()).slice(2)}`;
+  const h = d.getHours() % 12 || 12, ap = d.getHours() < 12 ? "AM" : "PM";
+  const time = `${p(h)}:${p(d.getMinutes())}:${p(d.getSeconds())} ${ap}`;
+  const made = new Date(m.updated || Date.now());
+  const lot = `L${String(made.getFullYear()).slice(2)}${p(made.getMonth() + 1)}${p(made.getDate())}-${p(made.getHours())}${p(made.getMinutes())}-${(name.match(/[a-z]/g) || ["x"]).slice(0, 3).join("").toUpperCase()}`;
+  const left = best - Date.now();
+  const leftTxt = left <= 0 ? "EXPIRED" : left < 60e3 ? `${Math.ceil(left / 1e3)} SEC LEFT` : left < 3600e3 ? `${Math.round(left / 60e3)} MIN LEFT`
+    : left < 86400e3 ? `${Math.round(left / 3600e3)} HR LEFT` : `${Math.round(left / 86400e3)} DAYS LEFT`;
+  return `<div class="bb-main"><span>BEST IF USED BY</span><b>${date}</b><b>${time}</b></div>
+    <div class="bb-sub"><span>${lot}</span><span>${leftTxt}</span></div>
+    <div class="bb-sub"><span>Keep in a cool, dry browser</span></div>`;
+}
 function labelHTML(name) {
   const all = getCookies(), m = META[name] || {}, alive = name in all;
   const value = alive ? all[name] : "";
@@ -1859,7 +1878,7 @@ function labelHTML(name) {
     </div>
     <div class="nf-foot">A cookie can hold about 4096 bytes. This one is ${Math.max(1, Math.round(bytes / 4096 * 100))}% full.</div>
     ${(m.bakedBy || BAKED_BY[name]) ? `<div class="nf-ing"><b>BAKED BY:</b> ${escHTML((m.bakedBy || BAKED_BY[name]).toUpperCase())}</div>` : ""}
-    <div class="nf-lot"><div class="nf-barcode"></div><div class="nf-bb"><span>BEST BEFORE</span><b>${fmtDate(best).toUpperCase()}</b></div></div>
+    <div class="nf-lot"><div class="nf-barcode"></div><div class="nf-bb2">${bbLines(best, m, name)}</div></div>
   </div>`;
 }
 function refreshLabel(name) {
