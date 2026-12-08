@@ -1097,12 +1097,12 @@ function newsFor(k) {
 /* ================= cookie basics ================= */
 /* ================= cookie "packaging": what we wrote, when, and how ================= */
 let META = {};
-try { META = JSON.parse(localStorage.getItem("ff_cookie_meta") || "{}"); } catch (e) {}
+try { META = JSON.parse(localStorage.getItem("bs_cookie_meta") || "{}"); } catch (e) {}
 const BATCH = (() => {
   const make = () => "FF-" + Math.random().toString(36).slice(2, 6).toUpperCase() + "-" + (Math.random() < .5 ? "A" : "B");
-  try { let b = sessionStorage.getItem("ff_batch"); if (!b) { b = make(); sessionStorage.setItem("ff_batch", b); } return b; } catch (e) { return make(); }
+  try { let b = sessionStorage.getItem("bs_batch"); if (!b) { b = make(); sessionStorage.setItem("bs_batch", b); } return b; } catch (e) { return make(); }
 })();
-function saveMeta() { try { localStorage.setItem("ff_cookie_meta", JSON.stringify(META)); } catch (e) {} }
+function saveMeta() { try { localStorage.setItem("bs_cookie_meta", JSON.stringify(META)); } catch (e) {} }
 let lastEater = null;
 
 /* how long each cookie keeps (seconds): fits the animal that baked it */
@@ -1608,14 +1608,14 @@ const COOKIE_FOR = { dog_log: 16, giraffe_says: 3 };
 /* each cookie keeps its own look; the ones that look most different from each other are handed out first */
 const COOKIE_ORDER = [1, 2, 4, 7, 9, 12, 17, 22, 24, 14, 8, 11, 23, 29, 36, 31, 5, 13, 18, 21, 27, 34, 25, 19, 28, 35, 10, 0, 6, 15, 30, 26, 33, 32, 20];
 let IMG_OF = {};
-try { IMG_OF = JSON.parse(localStorage.getItem("ff_cookie_img") || "{}"); } catch (e) {}
+try { IMG_OF = JSON.parse(localStorage.getItem("bs_cookie_img") || "{}"); } catch (e) {}
 function imgFor(name, used) {
   if (name in COOKIE_FOR) return COOKIE_FOR[name];
   let ci = IMG_OF[name];
   if (ci === undefined || used.has(ci)) {
     ci = COOKIE_ORDER.find(c => !used.has(c));
     if (ci === undefined) ci = COOKIE_ORDER[pickCookie(name) % COOKIE_ORDER.length];   // more cookies than looks: repeat
-    IMG_OF[name] = ci; try { localStorage.setItem("ff_cookie_img", JSON.stringify(IMG_OF)); } catch (e) {}
+    IMG_OF[name] = ci; try { localStorage.setItem("bs_cookie_img", JSON.stringify(IMG_OF)); } catch (e) {}
   }
   used.add(ci); return ci;
 }
@@ -2267,8 +2267,8 @@ setTimeout(() => {
     const t = Date.now(); clicks = clicks.filter(c => t - c < 1500); clicks.push(t);
     if (clicks.length < 3) return;
     document.cookie.split(";").forEach(c => { const k = c.split("=")[0].trim(); if (k) document.cookie = k + "=; max-age=0; path=/"; });
-    try { Object.keys(localStorage).filter(k => k.startsWith("ff_")).forEach(k => localStorage.removeItem(k)); } catch (e) {}
-    try { Object.keys(sessionStorage).filter(k => k.startsWith("ff_")).forEach(k => sessionStorage.removeItem(k)); } catch (e) {}
+    try { Object.keys(localStorage).filter(k => k.startsWith("bs_")).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+    try { Object.keys(sessionStorage).filter(k => k.startsWith("bs_")).forEach(k => sessionStorage.removeItem(k)); } catch (e) {}
     location.hash = ""; location.reload();
   });
 })();
