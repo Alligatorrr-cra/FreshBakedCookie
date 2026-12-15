@@ -537,6 +537,7 @@
   .pill, .search button, .search, .cta button, #consent button, #pop2 button, #inquiry .row button, .heart, .card, .promo, .profile, .shelter, #consent, #pop2, #inquiry, #cookieBar, .ad, .tag, .news .sub-now, .badge-logo, input, textarea, select { filter: url(#rough); }
   html body, input, textarea, button, select { font-family: var(--cute); font-weight: 400; font-size-adjust: .5; }
   header nav { font-weight: 400; font-size: 17px; }
+  .hf, .heart, .heart-ico, #dHeart { font-family: "Avenir Next", -apple-system, "Helvetica Neue", sans-serif !important; font-size-adjust: none !important; }
 </style>
 </head>
 <body>
@@ -557,7 +558,7 @@
 <header>
   <div class="logo" onclick="location.hash=''">Butter <span>Shelter</span></div>
   <nav><span data-go="">Find a Pet</span><span data-go="level:Beginner Cook">Beginner Cook</span><span data-go="level:Home Cook">Home Cook</span><span data-go="level:Head Chef">Head Chef</span></nav>
-  <div class="right"><span data-go="favorites" style="cursor:pointer">♥ Favorites<span class="favcount" id="favCount">0</span></span><span id="signIn">Sign In</span></div>
+  <div class="right"><span data-go="favorites" style="cursor:pointer"><span class="hf">♥</span> Favorites<span class="favcount" id="favCount">0</span></span><span id="signIn">Sign In</span></div>
 </header>
 
 <!-- ================= HOME ================= -->
@@ -1366,7 +1367,7 @@ function renderDetail(key) {
   cta.innerHTML = `<h3>Considering ${p.name} for adoption?</h3>
     <div class="fee">Adoption fee: ${p.fee}</div>
     <button class="primary" id="startInq">${adopted ? "ADOPTED BY YOU" : "START YOUR INQUIRY"}</button>
-    <button class="secondary" id="favBtn">${favs.includes(key) ? "♥ SAVED" : "♡ FAVORITE"}</button>`;
+    <button class="secondary" id="favBtn">${favs.includes(key) ? "<span class=\"hf\">♥</span> SAVED" : "<span class=\"hf\">♡</span> FAVORITE"}</button>`;
   if (!adopted) document.getElementById("startInq").onclick = () => openInquiry(key);
   document.getElementById("favBtn").onclick = () => toggleFav(key);
 }
