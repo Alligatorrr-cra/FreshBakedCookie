@@ -490,7 +490,7 @@
   #feedback { right: var(--panel); }
   #noCookies { right: var(--panel); }
   #inquiry { right: var(--panel); }
-  #consent { left: calc((100% - var(--panel)) / 2); }
+  #consent { left: 50%; top: 50%; }
 
   #panel { position: fixed; top: 0; right: 0; bottom: 0; width: var(--panel); z-index: 90; overflow: visible;
            background: transparent; color: #5a4331; border-left: 1px solid rgba(70,55,40,.18);
@@ -687,8 +687,8 @@
 
 <div id="pop2"></div>
 <div id="consent">
-  <p>Do you accept us recording how long you stay?</p>
-  <button data-answer="accepted">Accept</button>
+  <p>This website uses cookies to make your visit better. Do you accept?</p>
+  <button data-answer="accepted">Accept cookies</button>
   <button data-answer="declined">Decline</button>
 </div>
 
@@ -1673,7 +1673,9 @@ document.getElementById("cookieBarClose").onclick = () => { bar.style.display = 
 
 /* consent pop-up */
 const consent = document.getElementById("consent");
-/* replaced by the "we will remember you" pop-up */
+/* shown the moment the page opens */
+consent.classList.add("show");
+consent.querySelectorAll("button").forEach(b => b.onclick = () => { consent.classList.remove("show"); setTimeout(() => typeof nextPop === "function" && nextPop(), 600); });
 
 /* ================= the cookie jar ================= */
 const svgNS = "http://www.w3.org/2000/svg";
